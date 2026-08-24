@@ -1,18 +1,7 @@
-const menuBtn = document.querySelector(".menu-btn");
-const navLinks = document.querySelector(".nav-links");
-
-menuBtn.addEventListener("click", () => {
-  const open = navLinks.classList.toggle("open");
-  menuBtn.setAttribute("aria-expanded", open);
-  menuBtn.textContent = open ? "✕" : "☰";
-});
-
-document.querySelectorAll(".nav-links a").forEach(link => {
-  link.addEventListener("click", () => {
-    navLinks.classList.remove("open");
-    menuBtn.setAttribute("aria-expanded", "false");
-    menuBtn.textContent = "☰";
-  });
-});
-
-document.getElementById("year").textContent = new Date().getFullYear();
+const expressionEl=document.getElementById('expression');const resultEl=document.getElementById('result');let expression='';let justEvaluated=false;
+function display(){expressionEl.textContent=expression||'0';try{if(expression){const normalized=expression.replace(/÷/g,'/').replace(/×/g,'*').replace(/−/g,'-').replace(/%/g,'/100');if(/^[0-9+\-*/().\s]+$/.test(normalized)){const value=Function('"use strict";return ('+normalized+')')();resultEl.textContent=Number.isFinite(value)?format(value):'Error'}}else resultEl.textContent='0'}catch{resultEl.textContent='…'}}
+function format(n){return Number.isInteger(n)?String(n):String(Number(n.toFixed(10)))}
+function add(v){if(justEvaluated&&/[0-9.]/.test(v)){expression='';justEvaluated=false}if(v==='.'&&expression.split(/[+\-*/]/).pop().includes('.'))return;if(/[+\-*/]/.test(v)&&/[+\-*/]$/.test(expression)){expression=expression.slice(0,-1)+v}else expression+=v;display()}
+function clear(){expression='';justEvaluated=false;display()}function del(){expression=expression.slice(0,-1);display()}
+function equals(){try{const normalized=expression.replace(/÷/g,'/').replace(/×/g,'*').replace(/−/g,'-').replace(/%/g,'/100');if(!expression||!/^[0-9+\-*/().\s]+$/.test(normalized))throw Error();const value=Function('"use strict";return ('+normalized+')')();if(!Number.isFinite(value))throw Error();resultEl.textContent=format(value);expression=format(value);justEvaluated=true}catch{resultEl.textContent='Error'}}
+document.querySelectorAll('.keys button').forEach(b=>b.addEventListener('click',()=>b.dataset.action?({clear,delete:del,equals}[b.dataset.action])():add(b.dataset.value)));document.addEventListener('keydown',e=>{if(/[0-9.+\-*/]/.test(e.key))add(e.key);else if(e.key==='Enter'||e.key==='=')equals();else if(e.key==='Backspace')del();else if(e.key==='Escape')clear();else if(e.key==='%')add('%')});document.getElementById('themeBtn').addEventListener('click',()=>document.body.classList.toggle('light'));display();
